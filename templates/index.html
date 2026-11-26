@@ -1,48 +1,88 @@
 {% extends "base.html" %}
 
-{% block title %}Cadastro de Eventos{% endblock %}
+{% block title %}Agenda de eventos{% endblock %}
 
 {% block conteudo %}
+<section class="dashboard-intro">
+    <div class="dashboard-intro-copy">
+        <p class="eyebrow">Espaço de encontros e ideias</p>
+        <h1>Conhecimento que<br><span>acontece junto.</span></h1>
+        <p class="lead">Organize encontros, compartilhe experiências e descubra o que está movimentando a comunidade acadêmica.</p>
+    </div>
+    <p class="intro-note">Uma agenda viva para conectar pessoas, projetos e novas possibilidades.</p>
+</section>
 
-    <h1>Cadastro de Eventos</h1>
-    <form method="post">
-      <input name="nome" placeholder="Insira seu nome" required>
-      <input name="data" type="date" placeholder="Insira a data atual" required>
-      <input name="local" placeholder="Insira seu local">
-      <input name="vagas" placeholder="Insira o número de vagas">
-      <button type="submit">Cadastrar</button>
-    </form>
-
-
-    <h2>Eventos Cadastrados</h2>
-
-    <!--Se existe eventos dentro da lista-->
-    {% if eventos %}
-
-    <!--output: X eventos cadastrados-->
-     <p class="contagem">{{ eventos|length }} evento(s) cadastrados.</p>
-
-     <ul>
-      {% for e in eventos %}
-      <li>
-        <!--Exibe conteúdo da variável (vagas vazio = None, mostramos em branco)-->
-        <strong>{{ e.id }}</strong> — {{ e.nome }} — {{ e.data }} — {{ e.local }} — {{ '' if e.vagas is none else e.vagas }}
-        vagas
-
-        <!--UPDATE, temos o id com argumento-->
-        <a href="{{ url_for('eventos.editar', id=e.id) }}">Editar</a>
-
-        <!--DELETE, sem link: precisa ser um formulario POST-->
-        <form method="post" action="{{ url_for('eventos.deletar', id=e.id) }}">
-              Excluir este evento?
-          <button type="submit">Excluir</button>
+<section class="dashboard-grid" aria-label="Gerenciamento de eventos">
+    <div class="panel create-panel">
+        <div class="panel-heading">
+            <p class="panel-kicker">Comece por aqui</p>
+            <h2>Novo evento<span class="accent-text">.</span></h2>
+            <p>Preencha os detalhes para adicionar uma nova experiência à agenda.</p>
+        </div>
+        <form method="post">
+            <div class="field">
+                <label for="nome">Nome do evento</label>
+                <input id="nome" name="nome" type="text" placeholder="Ex.: Semana de Tecnologia" required>
+            </div>
+            <div class="field">
+                <label for="data">Data</label>
+                <input id="data" name="data" type="date" required>
+            </div>
+            <div class="field">
+                <label for="local">Local</label>
+                <input id="local" name="local" type="text" placeholder="Auditório, laboratório...">
+            </div>
+            <div class="field">
+                <label for="vagas">Número de vagas</label>
+                <input id="vagas" name="vagas" type="number" min="0" placeholder="Ex.: 80">
+            </div>
+            <button class="button button-lime button-full" type="submit">Adicionar à agenda <span aria-hidden="true">↗</span></button>
         </form>
-       </li>
-      {% endfor %}
+    </div>
 
-    </ul>
+    <div class="panel events-panel">
+        <div class="events-heading">
+            <div>
+                <p class="panel-kicker">O que vem por aí</p>
+                <h2>Eventos cadastrados</h2>
+                <p>Acompanhe e mantenha a agenda atualizada.</p>
+            </div>
+            {% if eventos %}
+                <span class="count-pill">{{ eventos|length }} evento(s)</span>
+            {% else %}
+                <span class="count-pill">Agenda aberta</span>
+            {% endif %}
+        </div>
 
-    {% else %}
-      <p class="contagem">Nenhum evento cadastrado.</p>
-    {% endif %}
+        {% if eventos %}
+            <ul class="event-list">
+                {% for e in eventos %}
+                    <li class="event-card">
+                        <span class="event-index" aria-label="Evento {{ e.id }}">{{ e.id }}</span>
+                        <div class="event-main">
+                            <h3>{{ e.nome }}</h3>
+                            <div class="event-meta">
+                                <span><strong>Data</strong> {{ e.data }}</span>
+                                {% if e.local %}<span><strong>Local</strong> {{ e.local }}</span>{% endif %}
+                                {% if e.vagas is not none %}<span><strong>Vagas</strong> {{ e.vagas }}</span>{% endif %}
+                            </div>
+                        </div>
+                        <div class="event-actions">
+                            <a class="text-action" href="{{ url_for('eventos.editar', id=e.id) }}">Editar</a>
+                            <form class="delete-form" method="post" action="{{ url_for('eventos.deletar', id=e.id) }}">
+                                <button class="delete-button" type="submit">Excluir</button>
+                            </form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-state-mark" aria-hidden="true">✳</span>
+                <h3>A agenda começa com uma ideia.</h3>
+                <p>Nenhum evento cadastrado ainda. Use o formulário ao lado para criar o primeiro encontro.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
 {% endblock %}

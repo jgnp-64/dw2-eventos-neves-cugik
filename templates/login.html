@@ -1,25 +1,34 @@
 {% extends "base.html" %}
 
-{%  block conteudo %}
+{% block title %}Entrar{% endblock %}
 
-<h2>Formulário</h2>
-<form id="formLogin" method="post" action="{{url_for('autenticacao.login')}}">
-
-    <h2>Login</h2>
-    <label for=" email">Email: </label>
-    <input type="email" id = "email" name = "email" required>
-    <br><br>
-
-    <label for="senha">Senha: </label>
-    <input type="password" id = "senha" name = "senha" required>
-    <br><br>
-  
-    <p id = "error" role = "alert" aria-live="polite"></p>
-
-    <input type="submit" value="Enviar">
-
-    <p>Ainda não possue uma conta? <a href="{{ url_for('autenticacao.cadastro') }}">Registre-se aqui</a>.</p>
-
-</form>
-
+{% block conteudo %}
+<section class="auth-layout">
+    <div class="auth-story">
+        <div>
+            <p class="eyebrow">Seu próximo encontro começa aqui</p>
+            <h1>Ideias ganham força <span>quando se encontram.</span></h1>
+            <p class="auth-story-copy">Entre para acompanhar a agenda acadêmica e fazer parte de uma comunidade que compartilha conhecimento.</p>
+        </div>
+        <span class="auth-stamp">FATEC · Porto Ferreira</span>
+    </div>
+    <div class="auth-form-wrap">
+        <form class="auth-form" id="formLogin" method="post" action="{{ url_for('autenticacao.login') }}">
+            <p class="panel-kicker">Acesse sua conta</p>
+            <h2>Bem-vindo de volta<span class="accent-text">.</span></h2>
+            <p class="form-description">Informe seus dados para continuar.</p>
+            <div class="field">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" placeholder="voce@exemplo.com" autocomplete="email" required>
+            </div>
+            <div class="field">
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" name="senha" placeholder="Sua senha" autocomplete="current-password" required>
+            </div>
+            <p id="error" role="alert" aria-live="polite"></p>
+            <input class="button button-full" type="submit" value="Entrar na plataforma">
+            <p class="form-footer">Ainda não possui uma conta? <a href="{{ url_for('autenticacao.cadastro') }}">Criar conta</a>.</p>
+        </form>
+    </div>
+</section>
 {% endblock %}

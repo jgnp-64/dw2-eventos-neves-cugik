@@ -1,32 +1,42 @@
 {% extends "base.html" %}
 
-{%block conteudo%}
+{% block title %}Criar conta{% endblock %}
 
-<form id="form-cadastro" method="POST" action="{{ url_for('autenticacao.cadastro') }}">
-    <h2>Criar conta</h2>
-    <label for="nome">Nome: </label>
-    <input type="text" id="nome" name="nome" value="{{ nome or '' }}" required>
-    <br><br>
-
-    <label for="email">E-mail: </label>
-    <input type="email" id="email" name="email" value="{{ email or '' }}" required>
-    <br><br>
-
-    <label for="senha">Senha (6 a 20 caracteres): </label>
-    <input type="password" id="senha" name="senha" required>
-    <br><br>
-
-    <label for="confirmar">Confirmar senha: </label>
-    <input type="password" id="confirmar" name="confirmar" required>
-    <br><br>
-
-    <p id="error" role="alert" aria-live="polite"></p>
-
-    <button type="submit">Cadastrar</button>
-
-    <p>Já possui uma conta? <a href="{{ url_for('autenticacao.login') }}">Entrar</a>.</p>
-
-
-</form>
-
-{%endblock%}
+{% block conteudo %}
+<section class="auth-layout">
+    <div class="auth-story">
+        <div>
+            <p class="eyebrow">Faça parte da comunidade</p>
+            <h1>Um lugar para <span>compartilhar o que move você.</span></h1>
+            <p class="auth-story-copy">Crie seu acesso e acompanhe os encontros, projetos e oportunidades que acontecem na comunidade acadêmica.</p>
+        </div>
+        <span class="auth-stamp">FATEC · Porto Ferreira</span>
+    </div>
+    <div class="auth-form-wrap">
+        <form class="auth-form" id="form-cadastro" method="POST" action="{{ url_for('autenticacao.cadastro') }}">
+            <p class="panel-kicker">Novo por aqui?</p>
+            <h2>Crie sua conta<span class="accent-text">.</span></h2>
+            <p class="form-description">Só precisamos de alguns dados para começar.</p>
+            <div class="field">
+                <label for="nome">Nome</label>
+                <input type="text" id="nome" name="nome" value="{{ nome or '' }}" placeholder="Como podemos chamar você?" autocomplete="name" required>
+            </div>
+            <div class="field">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" value="{{ email or '' }}" placeholder="voce@exemplo.com" autocomplete="email" required>
+            </div>
+            <div class="field">
+                <label for="senha">Senha (6 a 20 caracteres)</label>
+                <input type="password" id="senha" name="senha" autocomplete="new-password" minlength="6" maxlength="20" required>
+            </div>
+            <div class="field">
+                <label for="confirmar">Confirmar senha</label>
+                <input type="password" id="confirmar" name="confirmar" autocomplete="new-password" minlength="6" maxlength="20" required>
+            </div>
+            <p id="error" role="alert" aria-live="polite"></p>
+            <button class="button button-full" type="submit">Criar minha conta <span aria-hidden="true">↗</span></button>
+            <p class="form-footer">Já possui uma conta? <a href="{{ url_for('autenticacao.login') }}">Entrar</a>.</p>
+        </form>
+    </div>
+</section>
+{% endblock %}

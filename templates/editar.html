@@ -1,25 +1,38 @@
 {% extends "base.html" %}
 
-<!--Substitui o titulo-->
-{% block title %} Editar evento {% endblock %}
+{% block title %}Editar evento{% endblock %}
 
-<!---Neste ponto vai ser substituído lá no block conteudo do base.html--->
 {% block conteudo %}
+<section class="edit-layout">
+    <div class="edit-topline">
+        <div>
+            <p class="eyebrow">Ajuste os detalhes</p>
+            <h1 class="edit-title">Editar evento<span class="accent-text">.</span></h1>
+            <p class="lead">Atualize as informações para manter a agenda sempre correta.</p>
+        </div>
+    </div>
 
-<h2>Editar evento</h2>
-
-<form method="post">
-<!--O forms irá ser aberto já preenchido com os valores recentes-->
-
-<input name="nome" type="text" value="{{ evento.nome }}" required>
-<input name="data" type="date" value="{{ evento.data }}" required>
-<input name="local" value="{{ evento.local or '' }}">
-<input name="vagas" value="{{ '' if evento.vagas is none else evento.vagas }}">
-
-<button type="submit">Salvar</button>
-
-</form>
-
-<p><a href="{{ url_for('eventos.index') }}">Cancelar</a></p>
-
+    <form class="panel edit-form" method="post">
+        <div class="field">
+            <label for="nome">Nome do evento</label>
+            <input id="nome" name="nome" type="text" value="{{ evento.nome }}" required>
+        </div>
+        <div class="field">
+            <label for="data">Data</label>
+            <input id="data" name="data" type="date" value="{{ evento.data }}" required>
+        </div>
+        <div class="field">
+            <label for="local">Local</label>
+            <input id="local" name="local" type="text" value="{{ evento.local or '' }}">
+        </div>
+        <div class="field">
+            <label for="vagas">Número de vagas</label>
+            <input id="vagas" name="vagas" type="number" min="0" value="{{ '' if evento.vagas is none else evento.vagas }}">
+        </div>
+        <div class="edit-actions">
+            <button class="button button-lime" type="submit">Salvar alterações <span aria-hidden="true">↗</span></button>
+            <a class="cancel-link" href="{{ url_for('eventos.index') }}">Cancelar</a>
+        </div>
+    </form>
+</section>
 {% endblock %}

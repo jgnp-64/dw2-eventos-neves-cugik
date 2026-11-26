@@ -1,51 +1,41 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    
-    <title>{% block title %} Eventos Acadêmicos{% endblock %}</title>
-
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-
+    <meta name="theme-color" content="#f7f5f1">
+    <title>{% block title %}Eventos Acadêmicos{% endblock %} · FATEC</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
 </head>
 <body>
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('eventos.index') }}" aria-label="Eventos Acadêmicos — página inicial">
+            <span class="brand-mark" aria-hidden="true">EA.</span>
+            <span class="brand-copy">
+                <strong>Eventos Acadêmicos</strong>
+                <span>Comunidade em movimento</span>
+            </span>
+        </a>
+        <nav class="site-nav" aria-label="Navegação principal">
+            <a href="{{ url_for('eventos.index') }}">Explorar eventos <span aria-hidden="true">↗</span></a>
+        </nav>
+    </header>
 
-    <!--Estrutura Base-->
-    
-<header>
-    <h1>Eventos Acadêmicos</h1>
+    <main>
+        <div class="flash-stack" aria-live="polite">
+            {% for mensagem in get_flashed_messages() %}
+                <p class="aviso">{{ mensagem }}</p>
+            {% endfor %}
+        </div>
+        {% block conteudo %}{% endblock %}
+    </main>
 
-    <nav>
-
-<!--Será mostrada a lista de eventos-->
-<!--Url for é um arquivo que está fora do diretório static-->
-
-<a href="{{url_for('eventos.index')}}">Lista de Eventos</a>
-    </nav>
-</header>
-
-<main>
-    <!--Uma mensagem renderizada, todas mensagens serão exibidas-->
-<!--É uma estrutura dinâmica, novas mensagens são adicionadas-->
-    <!--O for vai percorrer todas as mensagens que estão na lista de mensagens-->
-
-    {% for mensagem in get_flashed_messages() %}
-        <p class="aviso">{{ mensagem }}</p>
-    {% endfor %}
-
-    <!--Flash message = aviso -->
-
-    <!--O bloco de conteúdo específico para cada página, vai ser preenchido pelas páginas filhas -->
-    {% block conteudo %}{% endblock %}
-
-</main>
-
-<footer>
-    <p>© Desenvolvimento Web II 2026 - FATEC Porto Ferreira. Todos os direitos reservados.</p>
-</footer>
-
-<script src="{{ url_for('static', filename='script.js') }}"></script>
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <span>© 2026 <strong>Desenvolvimento Web II · FATEC Porto Ferreira</strong></span>
+            <span>Feito para aproximar ideias e pessoas.</span>
+        </div>
+    </footer>
 </body>
 </html>
