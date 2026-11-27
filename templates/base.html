@@ -3,38 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f7f5f1">
+    <meta name="theme-color" content="#f3f0e9">
+    <meta name="description" content="Agenda de encontros, projetos e ideias da comunidade acadêmica.">
     <title>{% block title %}Eventos Acadêmicos{% endblock %} · FATEC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block head %}{% endblock %}
+    <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
 </head>
 <body>
+    <div class="page-grain" aria-hidden="true"></div>
     <header class="site-header">
         <a class="brand" href="{{ url_for('eventos.index') }}" aria-label="Eventos Acadêmicos — página inicial">
-            <span class="brand-mark" aria-hidden="true">EA.</span>
-            <span class="brand-copy">
-                <strong>Eventos Acadêmicos</strong>
-                <span>Comunidade em movimento</span>
-            </span>
+            <span class="brand-mark" aria-hidden="true">EA<span>↗</span></span>
+            <span class="brand-copy"><strong>Eventos Acadêmicos</strong><span>FATEC · Porto Ferreira</span></span>
         </a>
         <nav class="site-nav" aria-label="Navegação principal">
+            <span class="nav-note">IDEIAS EM MOVIMENTO</span>
             <a href="{{ url_for('eventos.index') }}">Explorar eventos <span aria-hidden="true">↗</span></a>
         </nav>
     </header>
-
     <main>
         <div class="flash-stack" aria-live="polite">
             {% for mensagem in get_flashed_messages() %}
-                <p class="aviso">{{ mensagem }}</p>
+                <p class="aviso" data-reveal>{{ mensagem }}</p>
             {% endfor %}
         </div>
         {% block conteudo %}{% endblock %}
     </main>
-
     <footer class="site-footer">
+        <div class="footer-top"><span class="footer-mark">EA.</span><span>CONHECIMENTO NÃO FICA PARADO.</span><span>PORTO FERREIRA · SP</span></div>
         <div class="site-footer-inner">
-            <span>© 2026 <strong>Desenvolvimento Web II · FATEC Porto Ferreira</strong></span>
-            <span>Feito para aproximar ideias e pessoas.</span>
+            <span>© 2026 <strong>Desenvolvimento Web II · FATEC</strong></span>
+            <span>Feito para aproximar ideias e pessoas. <b aria-hidden="true">✳</b></span>
         </div>
     </footer>
 </body>

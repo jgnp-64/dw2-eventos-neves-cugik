@@ -1,3 +1,6 @@
 venv/
 __pycache__/
 *.pyc
+# Imagens enviadas pelos usuários em tempo de execução
+static/uploads/eventos/*
+!static/uploads/eventos/.gitkeep

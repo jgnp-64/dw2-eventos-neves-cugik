@@ -1,3 +1,5 @@
+import os
+from sqlalchemy import inspect, text
 from flask import Flask
 from controllers.evento_controller import evento_bp
 from controllers.auth_controller import autenticacao_bp
@@ -6,7 +8,9 @@ from extensions import db
 
 # Cria o app Flask e
 app = Flask(__name__)
-app.secret_key = 'chave secreta'
+app.secret_key = os.environ.get('SECRET_KEY', 'chave-secreta-desenvolvimento')
+app.config['MAX_CONTENT_LENGTH'] = 3 * 1024 * 1024
+app.config['EVENTOS_UPLOAD_FOLDER'] = os.path.join(app.root_path, 'static', 'uploads', 'eventos')
 
 # Conecta o ORM ao app (precisa estar fora do __main__ para que outros
 # arquivos, como consultar.py, tambem encontrem o ORM configurado).
@@ -25,5 +29,10 @@ app.register_blueprint(autenticacao_bp)
 if __name__ == "__main__":
     with app.app_context():
         db.create_all()
+        # Migração compatível com bancos SQLite já existentes.
+        colunas = {coluna['name'] for coluna in inspect(db.engine).get_columns('evento')}
+        if 'imagem' not in colunas:
+            with db.engine.begin() as conexao:
+                conexao.execute(text('ALTER TABLE evento ADD COLUMN imagem VARCHAR(255)'))
 
     app.run(debug=True)

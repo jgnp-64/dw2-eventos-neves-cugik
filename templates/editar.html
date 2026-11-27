@@ -3,7 +3,7 @@
 {% block title %}Editar evento{% endblock %}
 
 {% block conteudo %}
-<section class="edit-layout">
+<section class="edit-layout" data-reveal>
     <div class="edit-topline">
         <div>
             <p class="eyebrow">Ajuste os detalhes</p>
@@ -12,10 +12,10 @@
         </div>
     </div>
 
-    <form class="panel edit-form" method="post">
+    <form class="panel edit-form" method="post" enctype="multipart/form-data" data-loading-form>
         <div class="field">
             <label for="nome">Nome do evento</label>
-            <input id="nome" name="nome" type="text" value="{{ evento.nome }}" required>
+            <input id="nome" name="nome" type="text" maxlength="120" value="{{ evento.nome }}" required>
         </div>
         <div class="field">
             <label for="data">Data</label>
@@ -23,11 +23,23 @@
         </div>
         <div class="field">
             <label for="local">Local</label>
-            <input id="local" name="local" type="text" value="{{ evento.local or '' }}">
+            <input id="local" name="local" type="text" maxlength="120" value="{{ evento.local or '' }}">
         </div>
         <div class="field">
             <label for="vagas">Número de vagas</label>
             <input id="vagas" name="vagas" type="number" min="0" value="{{ '' if evento.vagas is none else evento.vagas }}">
+        </div>
+        {% if evento.imagem %}
+        <div class="current-image-wrap">
+            <label>IMAGEM ATUAL</label>
+            <img class="current-event-image" src="{{ url_for('static', filename='uploads/eventos/' ~ evento.imagem) }}" alt="Imagem atual do evento">
+        </div>
+        {% endif %}
+        <div class="field">
+            <label for="imagem">TROCAR IMAGEM <span class="field-hint">OPCIONAL · ATÉ 2 MB</span></label>
+            <input id="imagem" name="imagem" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-image-input>
+            <div class="image-preview" data-image-preview hidden><img alt="Prévia da nova imagem"><span>Prévia da nova imagem</span></div>
+            <small class="field-help">Se não selecionar uma nova imagem, a atual será mantida.</small>
         </div>
         <div class="edit-actions">
             <button class="button button-lime" type="submit">Salvar alterações <span aria-hidden="true">↗</span></button>

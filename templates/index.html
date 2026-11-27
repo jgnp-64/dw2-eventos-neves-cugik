@@ -4,85 +4,89 @@
 
 {% block conteudo %}
 <section class="dashboard-intro">
+    <div class="hero-orbit" aria-hidden="true"><span>✳</span><i></i><b></b></div>
     <div class="dashboard-intro-copy">
-        <p class="eyebrow">Espaço de encontros e ideias</p>
-        <h1>Conhecimento que<br><span>acontece junto.</span></h1>
-        <p class="lead">Organize encontros, compartilhe experiências e descubra o que está movimentando a comunidade acadêmica.</p>
+        <p class="eyebrow" data-reveal>ESPAÇO DE ENCONTROS E IDEIAS <span class="eyebrow-dot"></span></p>
+        <h1 data-reveal>O próximo<br>grande <em>encontro</em><br>começa aqui<span class="title-period">.</span></h1>
+        <div class="hero-bottom" data-reveal>
+            <p class="lead">Uma agenda viva para conectar pessoas, projetos e novas possibilidades na comunidade acadêmica.</p>
+            <span class="hero-index">01 <i>—</i> AGENDA ABERTA</span>
+        </div>
     </div>
-    <p class="intro-note">Uma agenda viva para conectar pessoas, projetos e novas possibilidades.</p>
 </section>
 
+<div class="ticker" aria-label="Comunidade em movimento">
+    <div class="ticker-track"><span>IDEIAS QUE CONECTAM</span><b>✳</b><span>ENCONTROS QUE INSPIRAM</span><b>✳</b><span>CONHECIMENTO EM MOVIMENTO</span><b>✳</b><span>IDEIAS QUE CONECTAM</span><b>✳</b><span>ENCONTROS QUE INSPIRAM</span><b>✳</b></div>
+</div>
+
 <section class="dashboard-grid" aria-label="Gerenciamento de eventos">
-    <div class="panel create-panel">
+    <div class="create-panel" data-reveal>
+        <div class="section-number">01 / CONTRIBUA</div>
         <div class="panel-heading">
-            <p class="panel-kicker">Comece por aqui</p>
-            <h2>Novo evento<span class="accent-text">.</span></h2>
-            <p>Preencha os detalhes para adicionar uma nova experiência à agenda.</p>
+            <p class="panel-kicker">Tire uma ideia do papel</p>
+            <h2>Crie algo<br><em>que reúne.</em></h2>
+            <p>Adicione um encontro à agenda e convide a comunidade a participar.</p>
         </div>
-        <form method="post">
+        <form method="post" enctype="multipart/form-data" data-loading-form>
+            <div class="field"><label for="nome">NOME DO EVENTO</label><input id="nome" name="nome" type="text" maxlength="120" placeholder="Ex.: Semana de Tecnologia" required></div>
+            <div class="field"><label for="data">DATA</label><input id="data" name="data" type="date" required></div>
+            <div class="field"><label for="local">LOCAL</label><input id="local" name="local" type="text" maxlength="120" placeholder="Auditório, laboratório..."></div>
+            <div class="field"><label for="vagas">NÚMERO DE VAGAS</label><input id="vagas" name="vagas" type="number" min="0" placeholder="Ex.: 80"></div>
             <div class="field">
-                <label for="nome">Nome do evento</label>
-                <input id="nome" name="nome" type="text" placeholder="Ex.: Semana de Tecnologia" required>
+                <label for="imagem">IMAGEM DO EVENTO <span class="field-hint">OPCIONAL · ATÉ 2 MB</span></label>
+                <input id="imagem" name="imagem" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-image-input>
+                <div class="image-preview" data-image-preview hidden><img alt="Prévia da imagem selecionada"><span>Prévia da imagem</span></div>
+                <small class="field-help">JPG, PNG ou WEBP. A imagem será exibida em miniatura no card.</small>
             </div>
-            <div class="field">
-                <label for="data">Data</label>
-                <input id="data" name="data" type="date" required>
-            </div>
-            <div class="field">
-                <label for="local">Local</label>
-                <input id="local" name="local" type="text" placeholder="Auditório, laboratório...">
-            </div>
-            <div class="field">
-                <label for="vagas">Número de vagas</label>
-                <input id="vagas" name="vagas" type="number" min="0" placeholder="Ex.: 80">
-            </div>
-            <button class="button button-lime button-full" type="submit">Adicionar à agenda <span aria-hidden="true">↗</span></button>
+            <button class="button button-lime button-full" type="submit"><span>Adicionar à agenda</span><b aria-hidden="true">↗</b></button>
         </form>
+        <span class="panel-decoration" aria-hidden="true">✳</span>
     </div>
 
-    <div class="panel events-panel">
+    <div class="events-panel" data-reveal>
         <div class="events-heading">
-            <div>
-                <p class="panel-kicker">O que vem por aí</p>
-                <h2>Eventos cadastrados</h2>
-                <p>Acompanhe e mantenha a agenda atualizada.</p>
-            </div>
-            {% if eventos %}
-                <span class="count-pill">{{ eventos|length }} evento(s)</span>
-            {% else %}
-                <span class="count-pill">Agenda aberta</span>
-            {% endif %}
+            <div><div class="section-number">02 / DESCUBRA</div><p class="panel-kicker">O que vem por aí</p><h2>Na agenda<span class="title-period">.</span></h2><p>Encontros que movimentam a nossa comunidade.</p></div>
+            <span class="count-pill"><span data-visible-count>{{ eventos|length }}</span> <small>EVENTO(S)</small></span>
         </div>
 
+        <div class="event-filters" aria-label="Filtros de eventos">
+            <div class="filter-search">
+                <label for="event-search">BUSCAR EVENTO</label>
+                <input id="event-search" type="search" placeholder="Nome ou local..." autocomplete="off">
+            </div>
+            <div class="filter-status">
+                <label for="event-status">PERÍODO</label>
+                <select id="event-status">
+                    <option value="todos">Todos os eventos</option>
+                    <option value="futuros">Próximos eventos</option>
+                    <option value="passados">Eventos encerrados</option>
+                </select>
+            </div>
+            <button class="button filter-button" id="apply-filters" type="button">Filtrar <span aria-hidden="true">↗</span></button>
+            <button class="filter-clear" id="clear-filters" type="button">Limpar</button>
+        </div>
+        <p class="filter-feedback" id="filter-feedback" aria-live="polite"></p>
+
         {% if eventos %}
-            <ul class="event-list">
+            <ul class="event-list" id="event-list">
                 {% for e in eventos %}
-                    <li class="event-card">
-                        <span class="event-index" aria-label="Evento {{ e.id }}">{{ e.id }}</span>
-                        <div class="event-main">
-                            <h3>{{ e.nome }}</h3>
-                            <div class="event-meta">
-                                <span><strong>Data</strong> {{ e.data }}</span>
-                                {% if e.local %}<span><strong>Local</strong> {{ e.local }}</span>{% endif %}
-                                {% if e.vagas is not none %}<span><strong>Vagas</strong> {{ e.vagas }}</span>{% endif %}
-                            </div>
-                        </div>
-                        <div class="event-actions">
-                            <a class="text-action" href="{{ url_for('eventos.editar', id=e.id) }}">Editar</a>
-                            <form class="delete-form" method="post" action="{{ url_for('eventos.deletar', id=e.id) }}">
-                                <button class="delete-button" type="submit">Excluir</button>
-                            </form>
-                        </div>
+                    <li class="event-card" data-reveal data-event-card data-event-date="{{ e.data }}" data-event-search="{{ (e.nome ~ ' ' ~ (e.local or ''))|lower }}">
+                        {% if e.imagem %}
+                            <img class="event-thumb" src="{{ url_for('static', filename='uploads/eventos/' ~ e.imagem) }}" alt="Imagem do evento {{ e.nome }}" loading="lazy">
+                        {% else %}
+                            <span class="event-thumb event-thumb-placeholder" aria-hidden="true">✳</span>
+                        {% endif %}
+                        <span class="event-index" aria-label="Evento {{ e.id }}">{{ "%02d"|format(loop.index) }}<i>↗</i></span>
+                        <div class="event-main"><h3>{{ e.nome }}</h3><div class="event-meta"><span><b>DATA</b>{{ e.data }}</span>{% if e.local %}<span><b>LOCAL</b>{{ e.local }}</span>{% endif %}{% if e.vagas is not none %}<span><b>VAGAS</b>{{ e.vagas }}</span>{% endif %}</div></div>
+                        <div class="event-actions"><a class="text-action" href="{{ url_for('eventos.editar', id=e.id) }}">Editar <span>↗</span></a><form class="delete-form" method="post" action="{{ url_for('eventos.deletar', id=e.id) }}" data-confirm-delete><button class="delete-button" type="submit" aria-label="Excluir {{ e.nome }}">×</button></form></div>
                     </li>
                 {% endfor %}
             </ul>
+            <div class="empty-state filtered-empty" id="filtered-empty" hidden><span class="empty-state-mark" aria-hidden="true">⌕</span><h3>Nenhum evento encontrado.</h3><p>Experimente alterar os termos da busca ou limpar os filtros.</p></div>
         {% else %}
-            <div class="empty-state">
-                <span class="empty-state-mark" aria-hidden="true">✳</span>
-                <h3>A agenda começa com uma ideia.</h3>
-                <p>Nenhum evento cadastrado ainda. Use o formulário ao lado para criar o primeiro encontro.</p>
-            </div>
+            <div class="empty-state"><span class="empty-state-mark" aria-hidden="true">✳</span><h3>A agenda começa com uma ideia.</h3><p>Nenhum evento cadastrado ainda. Seja a primeira pessoa a criar um encontro para a comunidade.</p></div>
         {% endif %}
+        <div class="events-footnote"><span>FATEC · PORTO FERREIRA</span><span>FEITO EM COMUNIDADE <b>✳</b></span></div>
     </div>
 </section>
 {% endblock %}

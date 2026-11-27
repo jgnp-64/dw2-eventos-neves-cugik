@@ -4,7 +4,7 @@
 
 {% block conteudo %}
 <section class="auth-layout">
-    <div class="auth-story">
+    <div class="auth-story" data-reveal>
         <div>
             <p class="eyebrow">Faça parte da comunidade</p>
             <h1>Um lugar para <span>compartilhar o que move você.</span></h1>
@@ -12,8 +12,8 @@
         </div>
         <span class="auth-stamp">FATEC · Porto Ferreira</span>
     </div>
-    <div class="auth-form-wrap">
-        <form class="auth-form" id="form-cadastro" method="POST" action="{{ url_for('autenticacao.cadastro') }}">
+    <div class="auth-form-wrap" data-reveal>
+        <form class="auth-form" data-loading-form id="form-cadastro" method="POST" action="{{ url_for('autenticacao.cadastro') }}">
             <p class="panel-kicker">Novo por aqui?</p>
             <h2>Crie sua conta<span class="accent-text">.</span></h2>
             <p class="form-description">Só precisamos de alguns dados para começar.</p>
