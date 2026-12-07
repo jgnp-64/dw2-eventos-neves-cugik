@@ -1,14 +1,16 @@
 from extensions import db
 from models.evento import Evento
+from models.inscricao import Inscricao
+from models.participante import Participante
+from models.usuario import Usuario
 
-# Abre a conexao com o banco.
-#Agora não precisa mais do CAMINHO_BANCO = "instance/eventos.db", pq o SQLAlchemy ja sabe onde fica o banco. 
-# Ele automaticamente cria o arquivo do banco se ele nao existir. em instance/eventos.db
+
 def conectar_banco(app):
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///eventos.db"
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     db.init_app(app)
 
-# Cria as tabelas do banco, caso nao existam.
+
 def criar_tabelas(app):
     with app.app_context():
         db.create_all()
