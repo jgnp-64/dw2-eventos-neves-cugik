@@ -1,6 +1,8 @@
-from dao.evento_dao import EventDAO
+from app import app
+from dao.evento_dao import EventoDAO
 
-eventos = EventDAO.listar()
+with app.app_context():
+    eventos = EventoDAO.listar()
 
 print("Eventos gravados no banco:", len(eventos))
 print()

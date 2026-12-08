@@ -27,7 +27,9 @@ TAMANHO_MAXIMO_IMAGEM = 2 * 1024 * 1024  # 2 MB
 def exigir_login():
     usuario = getattr(g, "usuario", None)
     if usuario is None:
-        flash("Você precisa estar logado para acessar esta página.")
+        # Primeira visita (abrir o site na raiz): vai direto para o login, sem mensagem de erro.
+        if request.endpoint != "eventos.index":
+            flash("Você precisa estar logado para acessar esta página.", "warning")
         return redirect(url_for("autenticacao.login"))
 
 
@@ -150,18 +152,12 @@ def index():
             flash(str(erro))
         return redirect(url_for("eventos.index"))
 
-    participante = _obter_ou_criar_participante_atual()
-    inscricoes_ids = set()
-    if participante:
-        inscricoes_ids = {
-            ins.id_evento for ins in InscricaoDAO.listar_por_participante(participante.id_participante)
-        }
+    # O painel de gestão (criar/editar/excluir) é só do administrador.
+    # Participantes caem direto na área de inscrição.
+    if not eh_admin():
+        return redirect(url_for("eventos.area_participante"))
 
-    return render_template(
-        "index.html",
-        eventos=EventoDAO.listar(),
-        inscricoes_ids=inscricoes_ids,
-    )
+    return render_template("index.html", eventos=EventoDAO.listar())
 
 
 @evento_bp.route("/editar/<int:id>", methods=["GET", "POST"])
@@ -224,11 +220,11 @@ def inscrever(id):
     )
     if existente:
         flash("Você já está inscrito neste evento.")
-        return redirect(url_for("eventos.index"))
+        return redirect(url_for("eventos.area_participante"))
 
     if evento.vagas is not None and len(evento.inscricoes) >= evento.vagas:
         flash("Não há mais vagas disponíveis para este evento.")
-        return redirect(url_for("eventos.index"))
+        return redirect(url_for("eventos.area_participante"))
 
     inscricao = Inscricao(
         id_evento=evento.id,
@@ -237,7 +233,7 @@ def inscrever(id):
     )
     InscricaoDAO.salvar(inscricao)
     flash("Inscrição realizada com sucesso!")
-    return redirect(url_for("eventos.index"))
+    return redirect(url_for("eventos.area_participante"))
 
 
 @evento_bp.route("/cancelar-inscricao/<int:id>", methods=["POST"])
@@ -254,4 +250,23 @@ def cancelar_inscricao(id):
     if existente:
         InscricaoDAO.deletar(existente)
         flash("Inscrição cancelada.")
-    return redirect(url_for("eventos.index"))
+    return redirect(url_for("eventos.area_participante"))
+
+@evento_bp.route("/participar", methods=["GET"])
+@login_obrigatorio
+def area_participante():
+    participante = _obter_ou_criar_participante_atual()
+    eventos = EventoDAO.listar()
+    inscricoes_ids = (
+        {
+            ins.id_evento
+            for ins in InscricaoDAO.listar_por_participante(participante.id_participante)
+        }
+        if participante
+        else set()
+    )
+    return render_template(
+        "participante.html",
+        eventos=eventos,
+        inscricoes_ids=inscricoes_ids,
+    )

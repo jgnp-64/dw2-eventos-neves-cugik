@@ -8,8 +8,11 @@ from database import criar_tabelas, conectar_banco
 from extensions import db
 from utils.auth import carregar_usuario_atual, eh_admin
 
+
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "chave-secreta-desenvolvimento")
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["MAX_CONTENT_LENGTH"] = 3 * 1024 * 1024
 app.config["EVENTOS_UPLOAD_FOLDER"] = os.path.join(
     app.root_path, "static", "uploads", "eventos"
@@ -49,4 +52,4 @@ with app.app_context():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.environ.get("FLASK_DEBUG", "1") == "1")

@@ -16,7 +16,9 @@
 </section>
 
 <div class="ticker" aria-label="Comunidade em movimento">
-    <div class="ticker-track"><span>IDEIAS QUE CONECTAM</span><b>✳</b><span>ENCONTROS QUE INSPIRAM</span><b>✳</b><span>CONHECIMENTO EM MOVIMENTO</span><b>✳</b><span>IDEIAS QUE CONECTAM</span><b>✳</b><span>ENCONTROS QUE INSPIRAM</span><b>✳</b></div>
+    <div class="ticker-track" aria-hidden="true">
+        {% for _ in range(2) %}<div class="ticker-set"><span>IDEIAS QUE CONECTAM</span><b>✳</b><span>ENCONTROS QUE INSPIRAM</span><b>✳</b><span>CONHECIMENTO EM MOVIMENTO</span><b>✳</b></div>{% endfor %}
+    </div>
 </div>
 
 <section class="dashboard-grid" aria-label="Gerenciamento de eventos">
@@ -76,7 +78,7 @@
                         {% else %}
                             <span class="event-thumb event-thumb-placeholder" aria-hidden="true">✳</span>
                         {% endif %}
-                        <span class="event-index" aria-label="Evento {{ e.id }}">{{ "%02d"|format(loop.index) }}<i>↗</i></span>
+                        <span class="event-index">{{ "%02d"|format(loop.index) }}<i>↗</i></span>
                         <div class="event-main"><h3>{{ e.nome }}</h3><div class="event-meta"><span><b>DATA</b>{{ e.data }}</span>{% if e.local %}<span><b>LOCAL</b>{{ e.local }}</span>{% endif %}{% if e.vagas is not none %}<span><b>VAGAS</b>{{ e.vagas }}</span>{% endif %}</div></div>
                         <div class="event-actions"><a class="text-action" href="{{ url_for('eventos.editar', id=e.id) }}">Editar <span>↗</span></a><form class="delete-form" method="post" action="{{ url_for('eventos.deletar', id=e.id) }}" data-confirm-delete><button class="delete-button" type="submit" aria-label="Excluir {{ e.nome }}">×</button></form></div>
                     </li>
@@ -90,14 +92,3 @@
     </div>
 </section>
 {% endblock %}
-
-{% if usuario_atual %}
-  <span>Olá, {{ usuario_atual.nome }} ({{ usuario_atual.perfil }})</span>
-  {% if eh_admin %}
-    <a href="{{ url_for('evento.criar_evento') }}">Novo Evento</a>
-  {% endif %}
-  <a href="{{ url_for('autenticacao.logout') }}">Sair</a>
-{% else %}
-  <a href="{{ url_for('autenticacao.login') }}">Entrar</a>
-  <a href="{{ url_for('autenticacao.cadastro') }}">Cadastrar</a>
-{% endif %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Inscrição em eventos{% endblock %}
+
+{% block conteudo %}
+<section class="dashboard-intro dashboard-intro-compact">
+    <div class="dashboard-intro-copy">
+        <p class="eyebrow" data-reveal>ÁREA DO PARTICIPANTE <span class="eyebrow-dot"></span></p>
+        <h1 data-reveal>Escolha seu<br><em>próximo evento</em><span class="title-period">.</span></h1>
+        <div class="hero-bottom" data-reveal>
+            <p class="lead">Veja os eventos disponíveis e confirme ou cancele sua inscrição.</p>
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-grid" aria-label="Inscrição em eventos existentes">
+    <div class="events-panel events-panel-wide" data-reveal>
+        <div class="events-heading">
+            <div>
+                <div class="section-number">EVENTOS DISPONÍVEIS</div>
+                <h2>Eventos em aberto<span class="title-period">.</span></h2>
+                <p>Cadastre-se nos encontros de interesse.</p>
+            </div>
+            <span class="count-pill"><span data-visible-count>{{ eventos|length }}</span> <small>EVENTO(S)</small></span>
+        </div>
+
+        <div class="event-filters" aria-label="Filtros de eventos">
+            <div class="filter-search">
+                <label for="event-search">BUSCAR EVENTO</label>
+                <input id="event-search" type="search" placeholder="Nome ou local..." autocomplete="off">
+            </div>
+            <div class="filter-status">
+                <label for="event-status">PERÍODO</label>
+                <select id="event-status">
+                    <option value="todos">Todos os eventos</option>
+                    <option value="futuros">Próximos eventos</option>
+                    <option value="passados">Eventos encerrados</option>
+                </select>
+            </div>
+            <button class="button filter-button" id="apply-filters" type="button">Filtrar <span aria-hidden="true">↗</span></button>
+            <button class="filter-clear" id="clear-filters" type="button">Limpar</button>
+        </div>
+        <p class="filter-feedback" id="filter-feedback" aria-live="polite"></p>
+
+        {% if eventos %}
+            <ul class="event-list" id="event-list">
+                {% for e in eventos %}
+                    {% set ocupadas = e.inscricoes|length %}
+                    {% set sem_vagas = (e.vagas is not none) and (ocupadas >= e.vagas) and (e.id not in (inscricoes_ids or [])) %}
+                    <li class="event-card" data-reveal data-event-card data-event-date="{{ e.data }}" data-event-search="{{ (e.nome ~ ' ' ~ (e.local or ''))|lower }}">
+                        {% if e.imagem %}
+                            <img class="event-thumb" src="{{ url_for('static', filename='uploads/eventos/' ~ e.imagem) }}" alt="Imagem do evento {{ e.nome }}" loading="lazy">
+                        {% else %}
+                            <span class="event-thumb event-thumb-placeholder" aria-hidden="true">✳</span>
+                        {% endif %}
+                        <span class="event-index">{{ "%02d"|format(loop.index) }}<i>↗</i></span>
+                        <div class="event-main">
+                            <h3>{{ e.nome }}</h3>
+                            <div class="event-meta">
+                                <span><b>DATA</b>{{ e.data }}</span>
+                                {% if e.local %}<span><b>LOCAL</b>{{ e.local }}</span>{% endif %}
+                                {% if e.vagas is not none %}<span><b>VAGAS</b>{{ ocupadas }} / {{ e.vagas }}</span>{% else %}<span><b>INSCRITOS</b>{{ ocupadas }}</span>{% endif %}
+                            </div>
+                        </div>
+                        <div class="event-actions">
+                            {% if e.id in (inscricoes_ids or []) %}
+                                <form method="post" action="{{ url_for('eventos.cancelar_inscricao', id=e.id) }}">
+                                    <button class="text-action" type="submit">Cancelar inscrição</button>
+                                </form>
+                            {% elif sem_vagas %}
+                                <span class="nav-note">Vagas esgotadas</span>
+                            {% else %}
+                                <form method="post" action="{{ url_for('eventos.inscrever', id=e.id) }}">
+                                    <button class="text-action" type="submit">Inscrever-se <span>↗</span></button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+            <div class="empty-state filtered-empty" id="filtered-empty" hidden><span class="empty-state-mark" aria-hidden="true">⌕</span><h3>Nenhum evento encontrado.</h3><p>Experimente alterar os termos da busca ou limpar os filtros.</p></div>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-state-mark" aria-hidden="true">✳</span>
+                <h3>Nenhum evento disponível no momento.</h3>
+                <p>Aguarde a publicação de novos eventos pela organização.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

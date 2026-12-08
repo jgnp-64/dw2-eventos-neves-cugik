@@ -1,51 +1,75 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f3f0e9">
+    <script>
+        (function (d) {
+            var r = d.documentElement, c = r.classList;
+            c.add("js");
+            // Entrada animada só com suporte e sem "reduzir movimento"; se algo falhar, tudo aparece em 3 s.
+            if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                c.add("js-motion");
+                setTimeout(function () { c.add("reveal-all"); }, 3000);
+            }
+        })(document);
+    </script>
     <meta name="description" content="Agenda de encontros, projetos e ideias da comunidade acadêmica.">
     <title>{% block title %}Eventos Acadêmicos{% endblock %} · FATEC</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block head %}{% endblock %}
     <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
 </head>
-<body>
+
+<body class="{% block body_class %}{% endblock %}">
     <div class="page-grain" aria-hidden="true"></div>
     <header class="site-header">
         <a class="brand" href="{{ url_for('eventos.index') }}" aria-label="Eventos Acadêmicos — página inicial">
             <span class="brand-mark" aria-hidden="true">EA<span>↗</span></span>
             <span class="brand-copy"><strong>Eventos Acadêmicos</strong><span>FATEC · Porto Ferreira</span></span>
         </a>
-        <nav class="site-nav" aria-label="Navegação principal">
-            <span class="nav-note">IDEIAS EM MOVIMENTO</span>
-            <a href="{{ url_for('eventos.index') }}">Explorar eventos <span aria-hidden="true">↗</span></a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+            <span class="nav-toggle-label">Menu</span><i aria-hidden="true"></i>
+        </button>
+        <nav class="site-nav" id="site-nav" aria-label="Navegação principal" data-nav>
             {% if usuario_atual %}
-                <span class="nav-note">{{ usuario_atual.nome }} ({{ usuario_atual.perfil }})</span>
-                <a href="{{ url_for('autenticacao.logout') }}">Sair</a>
+            {% if eh_admin %}
+            <a href="{{ url_for('eventos.index') }}">Gerenciar eventos <span aria-hidden="true">↗</span></a>
+            <a href="{{ url_for('eventos.area_participante') }}">Inscrições</a>
             {% else %}
-                <a href="{{ url_for('autenticacao.login') }}">Entrar</a>
-                <a href="{{ url_for('autenticacao.cadastro') }}">Cadastrar</a>
+            <a href="{{ url_for('eventos.area_participante') }}">Eventos e inscrições <span aria-hidden="true">↗</span></a>
+            {% endif %}
+            <span class="nav-user" title="{{ usuario_atual.nome }}"><i aria-hidden="true">{{ usuario_atual.nome[:1]|upper }}</i><span>{{ usuario_atual.nome }}<small>{{ usuario_atual.perfil }}</small></span></span>
+            <a class="nav-quiet" href="{{ url_for('autenticacao.logout') }}">Sair</a>
+            {% else %}
+            <a href="{{ url_for('autenticacao.login') }}">Entrar</a>
+            <a class="nav-solid" href="{{ url_for('autenticacao.cadastro') }}">Cadastrar <span aria-hidden="true">↗</span></a>
             {% endif %}
         </nav>
     </header>
     <main>
         <div class="flash-stack" aria-live="polite">
-            {% for mensagem in get_flashed_messages() %}
-                <p class="aviso" data-reveal>{{ mensagem }}</p>
+            {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
+            <p class="aviso aviso-{{ categoria }}" role="status">{{ mensagem }}</p>
             {% endfor %}
         </div>
         {% block conteudo %}{% endblock %}
     </main>
     <footer class="site-footer">
-        <div class="footer-top"><span class="footer-mark">EA.</span><span>CONHECIMENTO NÃO FICA PARADO.</span><span>PORTO FERREIRA · SP</span></div>
+        <div class="footer-top"><span class="footer-mark">EA.</span><span>CONHECIMENTO NÃO FICA
+                PARADO.</span><span>PORTO FERREIRA · SP</span></div>
         <div class="site-footer-inner">
             <span>© 2026 <strong>Desenvolvimento Web II · FATEC</strong></span>
             <span>Feito para aproximar ideias e pessoas. <b aria-hidden="true">✳</b></span>
         </div>
     </footer>
 </body>
+
 </html>
