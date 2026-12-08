@@ -90,3 +90,14 @@
     </div>
 </section>
 {% endblock %}
+
+{% if usuario_atual %}
+  <span>Olá, {{ usuario_atual.nome }} ({{ usuario_atual.perfil }})</span>
+  {% if eh_admin %}
+    <a href="{{ url_for('evento.criar_evento') }}">Novo Evento</a>
+  {% endif %}
+  <a href="{{ url_for('autenticacao.logout') }}">Sair</a>
+{% else %}
+  <a href="{{ url_for('autenticacao.login') }}">Entrar</a>
+  <a href="{{ url_for('autenticacao.cadastro') }}">Cadastrar</a>
+{% endif %}
