@@ -1,153 +1,213 @@
-/* Interações progressivas: o conteúdo permanece visível mesmo sem JavaScript. */
-(() => {
-  "use strict";
+document.addEventListener("DOMContentLoaded", () => {
+    const flashStack = document.querySelector(".flash-stack");
+    const eventList = document.getElementById("event-list");
+    const createForm = document.querySelector(".create-panel form");
+    const dateInput = document.getElementById("data");
 
-  document.documentElement.classList.add("js-motion");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const revealItems = document.querySelectorAll("[data-reveal]");
+    function mostrarMensagem(texto, tipo = "info") {
+        if (!flashStack) return;
+        const p = document.createElement("p");
+        p.className = `aviso aviso-${tipo}`;
+        p.textContent = texto;
+        flashStack.prepend(p);
+        setTimeout(() => p.remove(), 5000);
+    }
 
-  if (reducedMotion || !("IntersectionObserver" in window)) {
-    revealItems.forEach((item) => item.classList.add("is-visible"));
-  } else {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+    // ------------------------------------------------------------------
+    // 1. Consumo de API Pública Externa (BrasilAPI - Feriados Nacionais)
+    // ------------------------------------------------------------------
+    const cacheFeriados = {};
 
-    revealItems.forEach((item) => revealObserver.observe(item));
-  }
-
-  // Confirmação antes de uma ação destrutiva.
-  document.querySelectorAll("[data-confirm-delete]").forEach((form) => {
-    form.addEventListener("submit", (event) => {
-      const accepted = window.confirm("Tem certeza de que deseja excluir este evento?");
-      if (!accepted) event.preventDefault();
-    });
-  });
-
-  // Verificação de senha no cadastro, sem substituir a validação do servidor.
-  const registerForm = document.querySelector("#form-cadastro");
-  if (registerForm) {
-    registerForm.addEventListener("submit", (event) => {
-      const password = registerForm.querySelector('[name="senha"]');
-      const confirmation = registerForm.querySelector('[name="confirmar"]');
-      const error = registerForm.querySelector("#error");
-      if (password && confirmation && password.value !== confirmation.value) {
-        event.preventDefault();
-        if (error) error.textContent = "As senhas não coincidem. Confira os campos e tente novamente.";
-        confirmation.setAttribute("aria-invalid", "true");
-        confirmation.focus();
-      } else if (error) {
-        error.textContent = "";
-        confirmation?.removeAttribute("aria-invalid");
-      }
-    });
-  }
-
-  // Feedback discreto para evitar duplo clique durante o envio.
-  document.querySelectorAll("form[data-loading-form]").forEach((form) => {
-    form.addEventListener("submit", () => {
-      if (!form.checkValidity()) return;
-      form.classList.add("is-submitting");
-      const submit = form.querySelector('button[type="submit"], input[type="submit"]');
-      if (submit) {
-        submit.setAttribute("aria-busy", "true");
-        if (submit.tagName === "BUTTON") {
-          submit.dataset.originalText = submit.innerHTML;
-          submit.innerHTML = "<span>Enviando...</span>";
-        } else {
-          submit.dataset.originalValue = submit.value;
-          submit.value = "Enviando...";
+    async function buscarFeriadosAno(ano) {
+        if (cacheFeriados[ano]) return cacheFeriados[ano];
+        try {
+            const resp = await fetch(`https://brasilapi.com.br/api/feriados/v1/${ano}`);
+            if (!resp.ok) {
+                throw new Error(`Erro HTTP ${resp.status} ao consultar BrasilAPI`);
+            }
+            const lista = await resp.json();
+            const mapa = {};
+            for (const item of lista) {
+                mapa[item.date] = item.name;
+            }
+            cacheFeriados[ano] = mapa;
+            return mapa;
+        } catch (erro) {
+            console.warn("Não foi possível carregar feriados da API externa:", erro);
+            return {};
         }
-      }
-    });
-  });
-
-  // Filtros no próprio navegador: não enviam formulário nem recarregam a página.
-  const eventCards = Array.from(document.querySelectorAll("[data-event-card]"));
-  const searchInput = document.querySelector("#event-search");
-  const statusSelect = document.querySelector("#event-status");
-  const applyFilters = document.querySelector("#apply-filters");
-  const clearFilters = document.querySelector("#clear-filters");
-  const visibleCount = document.querySelector("[data-visible-count]");
-  const filteredEmpty = document.querySelector("#filtered-empty");
-  const filterFeedback = document.querySelector("#filter-feedback");
-
-  const applyEventFilters = () => {
-    if (!eventCards.length) return;
-    const term = (searchInput?.value || "").trim().toLocaleLowerCase("pt-BR");
-    const status = statusSelect?.value || "todos";
-    const hoje = new Date();
-    hoje.setHours(0, 0, 0, 0);
-    let exibidos = 0;
-
-    eventCards.forEach((card) => {
-      const texto = (card.dataset.eventSearch || "").toLocaleLowerCase("pt-BR");
-      const data = new Date(`${card.dataset.eventDate}T00:00:00`);
-      const correspondeTexto = !term || texto.includes(term);
-      const correspondeStatus =
-        status === "todos" ||
-        (status === "futuros" && data >= hoje) ||
-        (status === "passados" && data < hoje);
-      const mostrar = correspondeTexto && correspondeStatus;
-      card.hidden = !mostrar;
-      if (mostrar) exibidos += 1;
-    });
-
-    if (visibleCount) visibleCount.textContent = String(exibidos);
-    if (filteredEmpty) filteredEmpty.hidden = exibidos !== 0;
-    if (filterFeedback) {
-      filterFeedback.textContent = `${exibidos} ${exibidos === 1 ? "evento encontrado" : "eventos encontrados"}.`;
     }
-  };
 
-  applyFilters?.addEventListener("click", applyEventFilters);
-  searchInput?.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      applyEventFilters();
+    async function marcarFeriadosNosCards() {
+        const cards = document.querySelectorAll("[data-event-card]");
+        const anos = new Set();
+        cards.forEach((card) => {
+            const d = card.dataset.eventDate;
+            if (d && d.length >= 4) anos.add(d.slice(0, 4));
+        });
+
+        for (const ano of anos) {
+            const feriados = await buscarFeriadosAno(ano);
+            cards.forEach((card) => {
+                const dataEvento = card.dataset.eventDate;
+                const nomeFeriado = feriados[dataEvento];
+                const meta = card.querySelector(".event-meta");
+                if (nomeFeriado && meta && !meta.querySelector(".feriado-badge")) {
+                    const span = document.createElement("span");
+                    span.className = "feriado-badge";
+                    span.innerHTML = `<b>FERIADO NACIONAL</b>${nomeFeriado}`;
+                    meta.appendChild(span);
+                }
+            });
+        }
     }
-  });
-  searchInput?.addEventListener("input", applyEventFilters);
-  statusSelect?.addEventListener("change", applyEventFilters);
-  clearFilters?.addEventListener("click", () => {
-    if (searchInput) searchInput.value = "";
-    if (statusSelect) statusSelect.value = "todos";
-    applyEventFilters();
-  });
 
-  // Pré-visualização local da miniatura antes do envio do formulário.
-  document.querySelectorAll("[data-image-input]").forEach((input) => {
-    input.addEventListener("change", () => {
-      const preview = input.parentElement.querySelector("[data-image-preview]");
-      const image = preview?.querySelector("img");
-      const file = input.files?.[0];
-      if (!preview || !image) return;
-      if (!file) {
-        preview.hidden = true;
-        image.removeAttribute("src");
-        return;
-      }
-      if (file.size > 2 * 1024 * 1024) {
-        input.value = "";
-        preview.hidden = true;
-        window.alert("A imagem deve ter no máximo 2 MB.");
-        return;
-      }
-      const allowed = ["image/jpeg", "image/png", "image/webp"];
-      if (!allowed.includes(file.type)) {
-        input.value = "";
-        preview.hidden = true;
-        window.alert("Selecione uma imagem JPG, PNG ou WEBP.");
-        return;
-      }
-      const objectUrl = URL.createObjectURL(file);
-      image.onload = () => URL.revokeObjectURL(objectUrl);
-      image.src = objectUrl;
-      preview.hidden = false;
-    });
-  });
-})();
+    if (dateInput) {
+        dateInput.addEventListener("change", async () => {
+            const valor = dateInput.value;
+            if (!valor || valor.length < 4) return;
+            const feriados = await buscarFeriadosAno(valor.slice(0, 4));
+            if (feriados[valor]) {
+                mostrarMensagem(
+                    `Atenção: ${valor} é feriado nacional (${feriados[valor]}).`,
+                    "warning"
+                );
+            }
+        });
+    }
+
+    marcarFeriadosNosCards();
+
+    // ------------------------------------------------------------------
+    // 2. Interações Assíncronas com a API REST (/api/eventos)
+    // ------------------------------------------------------------------
+    async function requisicaoApi(url, opcoes = {}) {
+        const resposta = await fetch(url, {
+            headers: {
+                Accept: "application/json",
+                ...(opcoes.body ? { "Content-Type": "application/json" } : {}),
+                ...(opcoes.headers || {}),
+            },
+            ...opcoes,
+        });
+
+        let dados = null;
+        try {
+            dados = await resposta.json();
+        } catch (_) {
+            dados = null;
+        }
+
+        if (!resposta.ok) {
+            const msg = (dados && dados.erro) || `Erro inesperado (HTTP ${resposta.status}).`;
+            throw new Error(msg);
+        }
+        return dados;
+    }
+
+    // Criação assíncrona via POST /api/eventos quando não há arquivo de imagem
+    if (createForm) {
+        createForm.addEventListener("submit", async (e) => {
+            const fileInput = createForm.querySelector('input[type="file"]');
+            const temArquivo = fileInput && fileInput.files && fileInput.files.length > 0;
+            if (temArquivo) return; // mantém envio multipart tradicional quando há imagem
+
+            e.preventDefault();
+            const payload = {
+                nome: createForm.querySelector("#nome")?.value || "",
+                data: createForm.querySelector("#data")?.value || "",
+                local: createForm.querySelector("#local")?.value || "",
+                vagas: createForm.querySelector("#vagas")?.value || null,
+            };
+
+            try {
+                const novoEvento = await requisicaoApi("/api/eventos", {
+                    method: "POST",
+                    body: JSON.stringify(payload),
+                });
+                mostrarMensagem(`Evento "${novoEvento.nome}" criado via API!`, "success");
+                createForm.reset();
+                window.location.reload();
+            } catch (erro) {
+                mostrarMensagem(erro.message, "error");
+            }
+        });
+    }
+
+    // Delegação de eventos para Inscrição (POST/DELETE /api/eventos/<id>/inscricao)
+    // e Exclusão (DELETE /api/eventos/<id>)
+    if (eventList) {
+        eventList.addEventListener("submit", async (e) => {
+            const form = e.target;
+            const action = form.getAttribute("action") || "";
+
+            // Excluir evento via DELETE /api/eventos/<id>
+            const matchDelete = action.match(/\/deletar\/(\d+)/);
+            if (matchDelete) {
+                e.preventDefault();
+                const eventoId = matchDelete[1];
+                try {
+                    const res = await requisicaoApi(`/api/eventos/${eventoId}`, {
+                        method: "DELETE",
+                    });
+                    const card = form.closest("[data-event-card]");
+                    if (card) card.remove();
+                    mostrarMensagem(res.mensagem || "Evento excluído.", "success");
+                } catch (erro) {
+                    mostrarMensagem(erro.message, "error");
+                }
+                return;
+            }
+
+            // Inscrever-se via POST /api/eventos/<id>/inscricao
+            const matchInscrever = action.match(/\/inscrever\/(\d+)/);
+            if (matchInscrever) {
+                e.preventDefault();
+                const eventoId = matchInscrever[1];
+                try {
+                    const res = await requisicaoApi(`/api/eventos/${eventoId}/inscricao`, {
+                        method: "POST",
+                    });
+                    mostrarMensagem(res.mensagem, "success");
+                    form.setAttribute("action", `/cancelar-inscricao/${eventoId}`);
+                    const btn = form.querySelector("button");
+                    if (btn) btn.textContent = "Cancelar inscrição";
+                    atualizarContadorInscritos(form, res.evento.total_inscritos);
+                } catch (erro) {
+                    mostrarMensagem(erro.message, "error");
+                }
+                return;
+            }
+
+            // Cancelar inscrição via DELETE /api/eventos/<id>/inscricao
+            const matchCancelar = action.match(/\/cancelar-inscricao\/(\d+)/);
+            if (matchCancelar) {
+                e.preventDefault();
+                const eventoId = matchCancelar[1];
+                try {
+                    const res = await requisicaoApi(`/api/eventos/${eventoId}/inscricao`, {
+                        method: "DELETE",
+                    });
+                    mostrarMensagem(res.mensagem, "success");
+                    form.setAttribute("action", `/inscrever/${eventoId}`);
+                    const btn = form.querySelector("button");
+                    if (btn) btn.innerHTML = 'Inscrever-se <span>↗</span>';
+                    atualizarContadorInscritos(form, res.evento.total_inscritos);
+                } catch (erro) {
+                    mostrarMensagem(erro.message, "error");
+                }
+            }
+        });
+    }
+
+    function atualizarContadorInscritos(elementoFilho, total) {
+        const card = elementoFilho.closest("[data-event-card]");
+        if (!card) return;
+        const spans = card.querySelectorAll(".event-meta span");
+        spans.forEach((sp) => {
+            if (sp.textContent.includes("INSCRITOS")) {
+                sp.innerHTML = `<b>INSCRITOS</b>${total}`;
+            }
+        });
+    }
+});

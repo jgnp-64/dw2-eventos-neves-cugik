@@ -3,6 +3,7 @@ from flask import Flask, g
 from sqlalchemy import inspect, text
 from controllers.evento_controller import evento_bp
 from controllers.auth_controller import autenticacao_bp
+from controllers.api_controller import api_bp
 from database import criar_tabelas, conectar_banco
 from extensions import db
 from utils.auth import carregar_usuario_atual, eh_admin
@@ -37,6 +38,7 @@ def _forbidden(e):
 
 app.register_blueprint(evento_bp)
 app.register_blueprint(autenticacao_bp)
+app.register_blueprint(api_bp)
 
 with app.app_context():
     criar_tabelas(app)
